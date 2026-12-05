@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "if you use this code, please cite it as below."
+title: "ensemble-diversity-dermoscopy: diversity, calibration and explanations in skin-lesion classifier ensembles"
+type: software
+version: "1.0"
+date-released: "2026-12-05"
+license: MIT
+repository-code: "https://github.com/CNRAMAKRISHNA/ensemble-diversity-dermoscopy"
+keywords:
+  - dermoscopy
+  - ensemble learning
+  - calibration
+  - explainability
+authors:
+  - given-names: Ramakrishna
+    family-names: "C N"
+    affiliation: "Department of Computer Science, CHRIST University, Bengaluru, India"
+  - given-names: Deepa
+    family-names: S
+    affiliation: "Department of Computer Science, CHRIST University, Bengaluru, India"
+  - given-names: Vinay
+    family-names: M
+    affiliation: "Department of Computer Science, CHRIST University, Bengaluru, India"
+  - given-names: Kokilavani
+    family-names: T
+    affiliation: "Department of Computer Science, CHRIST University, Bengaluru, India"
