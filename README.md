@@ -1,6 +1,6 @@
 # ensemble diversity in skin-lesion classifiers
 
-code for *diversity, calibration and explanations in skin-lesion classifier ensembles* (manuscript under review).
+code for *diversity, calibration and explanations in skin-lesion classifier ensembles* (manuscript under review). archived on zenodo: [10.5281/zenodo.24861796](https://doi.org/10.5281/zenodo.24861796).
 
 when an ensemble averages its members' log-probabilities, its log loss is exactly the members' mean log loss minus a diversity term. we trained fine-tuned networks and classifiers on frozen encoders on isic 2019 (25,331 images, 8 classes) with lesion-grouped folds, tested them on four external datasets, and found:
 
@@ -82,6 +82,15 @@ each unit writes to `outputs/<stage>/<name>/fold<k>/`:
 
 summary tables are csv files under `outputs/evaluate`, `outputs/diversity`, `outputs/ensemble`, `outputs/stats` and `outputs/analysis`.
 
+### our outputs
+
+the [v1.0 release](https://github.com/CNRAMAKRISHNA/ensemble-diversity-dermoscopy/releases/tag/v1.0) has `outputs.tar.zst` (831 mb): every per-image prediction, summary table and manifest from our run, with no images or model weights. unpack it in the repo root and rebuild the paper's figures and tables in about a minute, without data or a gpu:
+
+```
+zstd -d outputs.tar.zst -c | tar -x
+uv run ensdiv figures tables
+```
+
 ## code
 
 ```
@@ -100,6 +109,12 @@ tests/                                                         checks of the dec
 uv run pytest -q
 uv run ruff check src tests
 ```
+
+## citation
+
+until the paper is published, cite the code with the zenodo record ([`CITATION.cff`](CITATION.cff) has the details):
+
+> Ramakrishna C N, Deepa S, Vinay M, Kokilavani T. ensemble-diversity-dermoscopy (version 1.0). Zenodo, 2026. https://doi.org/10.5281/zenodo.24861796
 
 ## licence
 
