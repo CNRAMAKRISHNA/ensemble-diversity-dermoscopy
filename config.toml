@@ -1,0 +1,132 @@
+[guard]
+min_ram_gb = 10
+min_gpu_free_mb = 12000
+wait_seconds = 60
+
+[data]
+classes = ["NV", "MEL", "BCC", "BKL", "AK", "SCC", "VASC", "DF"]
+image_size = 288
+external = ["isic2018_test", "derm7pt", "ph2", "pad_ufes"]
+
+[groups]
+hash_max = 36
+embed_min = 0.96
+embed_encoder = "dinov2_b"
+folds = 5
+inner_buckets = 10
+seed = 0
+splits = ["grouped", "lesion", "image"]
+
+[features]
+encoders = ["dinov2_l", "dinov2_b", "siglip2_b", "monet", "convnext_b", "clip_b", "biomedclip"]
+batch = 128
+
+[heads]
+encoders = ["dinov2_l", "dinov2_b", "siglip2_b", "monet", "convnext_b", "clip_b", "biomedclip"]
+kinds = ["linear", "mlp"]
+taus = [0.0, 1.0, 2.0]
+seeds = [0, 1]
+splits = ["grouped", "lesion", "image"]
+split_encoders = ["dinov2_l", "siglip2_b", "monet", "convnext_b"]
+epochs = 40
+batch = 4096
+lr = 3e-3
+weight_decay = 1e-4
+hidden = 512
+dropout = 0.3
+noise = 0.05
+
+[train]
+input_size = 224
+epochs = 10
+batch = 64
+lr = 1e-4
+weight_decay = 0.05
+warmup_frac = 0.05
+vit_lr_scale = 0.3
+layer_decay = 0.75
+loss = "la"
+eval_batch = 256
+
+runs = [
+  "convnext_t:0:grouped", "swin_t:0:grouped", "dinov2_s:0:grouped",
+  "convnext_t:1:grouped", "swin_t:1:grouped", "dinov2_s:1:grouped",
+  "convnext_b:0:grouped", "dinov2_b:0:grouped",
+  "convnext_b:1:grouped", "dinov2_b:1:grouped",
+  "convnext_t:0:image", "swin_t:0:image", "dinov2_s:0:image",
+]
+split_folds = { image = [0, 1] }
+
+[pools]
+trio_s0 = ["ft:convnext_t:s0", "ft:swin_t:s0", "ft:dinov2_s:s0"]
+trio_s1 = ["ft:convnext_t:s1", "ft:swin_t:s1", "ft:dinov2_s:s1"]
+fine_tuned = ["ft:convnext_t:s0", "ft:swin_t:s0", "ft:dinov2_s:s0", "ft:convnext_t:s1", "ft:swin_t:s1", "ft:dinov2_s:s1"]
+seeds_convnext = ["ft:convnext_t:s0", "ft:convnext_t:s1"]
+seeds_swin = ["ft:swin_t:s0", "ft:swin_t:s1"]
+seeds_dinov2 = ["ft:dinov2_s:s0", "ft:dinov2_s:s1"]
+frozen = ["head:dinov2_l:mlp:1:s0", "head:siglip2_b:mlp:1:s0", "head:monet:mlp:1:s0", "head:convnext_b:mlp:1:s0", "head:clip_b:mlp:1:s0", "head:biomedclip:mlp:1:s0", "head:dinov2_b:mlp:1:s0"]
+frozen_tau = ["head:dinov2_l:mlp:0:s0", "head:siglip2_b:mlp:0:s0", "head:monet:mlp:0:s0", "head:convnext_b:mlp:0:s0", "head:dinov2_l:mlp:1:s0", "head:siglip2_b:mlp:1:s0", "head:monet:mlp:1:s0", "head:convnext_b:mlp:1:s0", "head:dinov2_l:mlp:2:s0", "head:siglip2_b:mlp:2:s0", "head:monet:mlp:2:s0", "head:convnext_b:mlp:2:s0"]
+frozen_seeds = ["head:dinov2_l:mlp:1:s0", "head:siglip2_b:mlp:1:s0", "head:monet:mlp:1:s0", "head:convnext_b:mlp:1:s0", "head:dinov2_l:mlp:1:s1", "head:siglip2_b:mlp:1:s1", "head:monet:mlp:1:s1", "head:convnext_b:mlp:1:s1"]
+mixed = ["ft:convnext_t:s0", "ft:swin_t:s0", "ft:dinov2_s:s0", "ft:convnext_t:s1", "ft:swin_t:s1", "ft:dinov2_s:s1", "head:dinov2_l:mlp:1:s0", "head:siglip2_b:mlp:1:s0", "head:monet:mlp:1:s0", "head:convnext_b:mlp:1:s0", "head:clip_b:mlp:1:s0", "head:biomedclip:mlp:1:s0", "head:dinov2_b:mlp:1:s0"]
+trio_plus_frozen = ["ft:convnext_t:s0", "ft:swin_t:s0", "ft:dinov2_s:s0", "head:dinov2_l:mlp:1:s0", "head:siglip2_b:mlp:1:s0", "head:monet:mlp:1:s0", "head:convnext_b:mlp:1:s0"]
+single_convnext_b = ["ft:convnext_b:s0"]
+single_dinov2_b = ["ft:dinov2_b:s0"]
+single_convnext_b_s1 = ["ft:convnext_b:s1"]
+single_dinov2_b_s1 = ["ft:dinov2_b:s1"]
+seeds_convnext_b = ["ft:convnext_b:s0", "ft:convnext_b:s1"]
+seeds_dinov2_b = ["ft:dinov2_b:s0", "ft:dinov2_b:s1"]
+trio_s0_tta = ["ft:convnext_t:s0@tta", "ft:swin_t:s0@tta", "ft:dinov2_s:s0@tta"]
+trio_s1_tta = ["ft:convnext_t:s1@tta", "ft:swin_t:s1@tta", "ft:dinov2_s:s1@tta"]
+single_convnext_b_tta = ["ft:convnext_b:s0@tta"]
+single_dinov2_b_tta = ["ft:dinov2_b:s0@tta"]
+single_convnext_b_s1_tta = ["ft:convnext_b:s1@tta"]
+single_dinov2_b_s1_tta = ["ft:dinov2_b:s1@tta"]
+trio_s0_image = ["ft:convnext_t:s0:image", "ft:swin_t:s0:image", "ft:dinov2_s:s0:image"]
+frozen4 = ["head:dinov2_l:mlp:1:s0", "head:siglip2_b:mlp:1:s0", "head:monet:mlp:1:s0", "head:convnext_b:mlp:1:s0"]
+frozen4_lesion = ["head:dinov2_l:mlp:1:s0:lesion", "head:siglip2_b:mlp:1:s0:lesion", "head:monet:mlp:1:s0:lesion", "head:convnext_b:mlp:1:s0:lesion"]
+frozen4_image = ["head:dinov2_l:mlp:1:s0:image", "head:siglip2_b:mlp:1:s0:image", "head:monet:mlp:1:s0:image", "head:convnext_b:mlp:1:s0:image"]
+
+[tta]
+members = ["ft:convnext_t:s0", "ft:swin_t:s0", "ft:dinov2_s:s0", "ft:convnext_t:s1", "ft:swin_t:s1", "ft:dinov2_s:s1", "ft:convnext_b:s0", "ft:dinov2_b:s0", "ft:convnext_b:s1", "ft:dinov2_b:s1"]
+
+[ensemble]
+pools = ["trio_s0", "trio_s1", "fine_tuned", "seeds_convnext", "seeds_swin", "seeds_dinov2", "frozen", "frozen4", "frozen_tau", "frozen_seeds", "mixed", "trio_plus_frozen", "single_convnext_b", "single_dinov2_b", "single_convnext_b_s1", "single_dinov2_b_s1", "seeds_convnext_b", "seeds_dinov2_b", "trio_s0_tta", "trio_s1_tta", "single_convnext_b_tta", "single_dinov2_b_tta", "single_convnext_b_s1_tta", "single_dinov2_b_s1_tta", "trio_s0_image", "frozen4_lesion", "frozen4_image"]
+methods = ["best_single", "uniform", "uniform_bias", "global_weights", "classwise_weights", "stacking", "temperature_average", "topk_accuracy", "caruana", "greedy_balanced"]
+selection_pool = "mixed"
+max_members = 7
+l2 = 1e-2
+
+[diversity]
+pools = ["trio_s0", "fine_tuned", "seeds_convnext", "seeds_swin", "seeds_dinov2", "frozen", "frozen_tau", "frozen_seeds", "mixed", "trio_plus_frozen"]
+subsets_pool = "mixed"
+subsets = 300
+subset_sizes = [2, 7]
+seed = 0
+
+[explain]
+members = ["ft:convnext_t:s0", "ft:swin_t:s0", "ft:dinov2_s:s0"]
+images_per_fold = 400
+ig_steps = 64
+ig_baselines = ["blur", "black"]
+deletion_steps = 16
+grid = 14
+randomisation_images = 200
+counterfactual_margin = 15
+batch = 16
+seed = 0
+
+[stats]
+bootstrap = 10000
+seed = 0
+reference = "uniform_bias"
+primary_pool = "mixed"
+
+[smoke]
+folds = [0, 1]
+train_images = 256
+max_steps = 20
+head_epochs = 2
+explain_images = 32
+randomisation_images = 8
+bootstrap = 50
+subsets = 10

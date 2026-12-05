@@ -1,0 +1,9 @@
+data/
+cache/
+outputs/
+outputs_smoke/
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
